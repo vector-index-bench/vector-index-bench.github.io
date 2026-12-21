@@ -1,45 +1,45 @@
-algorithm,is_gpu
-annoy,false
-cuvs-cagra,true
-cuvs-ivf,true
-cuvs-ivfpq,true
-deg,false
-deg-qg,false
-faiss-gpu-ivf,true
-falconnpp,false
-flatnav,false
-ggnn,true
-glass,false
-hnsw(faiss),false
-hnswlib,false
-hnswq(faiss),false
-ivf(faiss),false
-ivf-rabitq(faiss),false
-ivf-turboquant(faiss),false
-ivfpqfs(faiss),false
-lorann,false
-mlann,false
-mlann-rf,false
-mrpt,false
-ngt-onng,false
-ngt-qg,false
-nsg(faiss),false
-nsgq(faiss),false
-pag,false
-pdx,false
-pipnn(faiss),false
-puffinn,false
-pynndescent,false
-pynndescent-sq,false
-qa-scann,false
-rabitq-hnsw,false
-rabitq-ivf,false
-rinnd,false
-rinnd-sq,false
-roargraph,false
-scann,false
-symphonyqg,false
-vamana(diskann),false
-vamana(svs),false
-vamana-leanvec(svs),false
-vamana-lvq(svs),false
+algorithm,is_gpu,tags
+annoy,false,tree
+cuvs-cagra,true,graph
+cuvs-ivf,true,clustering
+cuvs-ivfpq,true,clustering quantization
+deg,false,graph
+deg-qg,false,graph quantization
+faiss-gpu-ivf,true,clustering
+falconnpp,false,hashing
+flatnav,false,graph
+ggnn,true,graph
+glass,false,graph quantization
+hnsw(faiss),false,graph
+hnswlib,false,graph
+hnswq(faiss),false,graph quantization
+ivf(faiss),false,clustering
+ivf-rabitq(faiss),false,clustering quantization
+ivf-turboquant(faiss),false,clustering quantization
+ivfpqfs(faiss),false,clustering quantization
+lorann,false,clustering quantization
+mlann,false,tree
+mlann-rf,false,tree
+mrpt,false,tree
+ngt-onng,false,graph
+ngt-qg,false,graph quantization
+nsg(faiss),false,graph
+nsgq(faiss),false,graph quantization
+pag,false,graph
+pdx,false,clustering quantization
+pipnn(faiss),false,graph
+puffinn,false,hashing
+pynndescent,false,graph
+pynndescent-sq,false,graph quantization
+qa-scann,false,clustering quantization
+rabitq-hnsw,false,graph quantization
+rabitq-ivf,false,clustering quantization
+rinnd,false,graph
+rinnd-sq,false,graph quantization
+roargraph,false,graph
+scann,false,clustering quantization
+symphonyqg,false,graph quantization
+vamana(diskann),false,graph
+vamana(svs),false,graph
+vamana-leanvec(svs),false,graph quantization
+vamana-lvq(svs),false,graph quantization

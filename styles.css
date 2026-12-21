@@ -42,61 +42,235 @@ main#quarto-document-content:has(> .overview-layout) > #title-block-header {
 }
 
 .overview-layout {
+  --dist-in: #2077b4;
+  --dist-out: #cf6718;
   display: grid;
-  grid-template-columns: minmax(250px, 20%) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: flex-start;
-  margin-top: 0;
+  grid-template-columns: minmax(255px, 19%) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
+.overview-layout .in { --distribution: var(--dist-in); }
+.overview-layout .out { --distribution: var(--dist-out); }
 
 .overview-controls {
   position: sticky;
-  top: 4.75rem;
-  max-height: calc(100vh - 5.75rem);
-  padding: 0;
+  top: 5.25rem;
+  max-height: calc(100vh - 6rem);
   overflow-y: auto;
-  border: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
-  border-radius: var(--bs-card-border-radius, 0.25rem);
-  background: var(--bs-card-bg, var(--vibe-surface));
+  border-color: var(--vibe-border);
+  border-radius: 10px;
+  accent-color: var(--vibe-accent);
 }
-
-.overview-controls > .card-body {
-  padding: 1rem;
-}
-
+.overview-controls > .card-body { padding: .9rem; }
 .overview-controls .observablehq form {
   display: block;
   width: 100%;
   max-width: none;
-  margin: 0 0 1rem;
+  margin: 0 0 .8rem;
 }
-
 .overview-controls .observablehq form > label {
   width: 100%;
-  margin: 0 0 0.4rem;
+  margin: 0 0 .3rem;
   padding: 0;
   font-weight: 700;
 }
-
-.overview-controls .observablehq form > div {
-  width: 100%;
+.overview-controls .observablehq form > div { width: 100%; }
+.overview-layout select,
+.overview-layout input[type="number"] {
+  padding: .23rem .4rem;
+  color: var(--vibe-ink);
+  background: white;
+  border: 1px solid #beced6;
+  border-radius: .35rem;
 }
-
-.overview-controls .dataset-selector > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem;
+.dataset-picker, .tag-filter { border-top: 1px solid var(--vibe-border); padding-top: .8rem; }
+.dataset-heading, .comparison-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-
-.overview-controls .dataset-selector label {
-  margin-right: 0;
+.dataset-heading { cursor: pointer; gap: .45rem; }
+.dataset-heading::before { content: "▸"; color: var(--vibe-muted); }
+details[open] > .dataset-heading::before { transform: rotate(90deg); }
+.dataset-heading span { margin-left: auto; font-size: .82rem; color: var(--vibe-muted); }
+.tag-filter { margin-bottom: .8rem; }
+.tag-filter > .tag-option { margin: .35rem 0 .15rem; font-weight: 600; }
+.tag-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 0 .4rem; }
+.tag-option input:not(:checked) + span { color: var(--vibe-muted); background: var(--vibe-soft); }
+.comparison-view {
+  background: var(--vibe-soft);
+  border-radius: .4rem;
+  padding: 3px;
+  gap: 2px;
+}
+.comparison-view button {
+  flex: auto;
+  border: 0;
+  border-radius: .3rem;
+  font-size: .83rem;
+  font-weight: 600;
+  color: var(--vibe-accent-dark);
+  background: transparent;
+  padding: .2rem .55rem;
+}
+.comparison-view button:hover { background: #dfecef; }
+.comparison-view button[aria-pressed=true] { background: var(--vibe-accent-dark); color: white; }
+.dataset-group {
+  display: block;
+  font-size: .8rem;
+  margin: .7rem 0 .25rem;
+  color: var(--distribution);
+}
+.dataset-option, .tag-option {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .14rem 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: .81rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
-
-.overview-radars {
-  position: relative;
-  min-width: 0;
+.dataset-option input, .tag-option input { margin: 0; }
+.dataset-option span {
+  width: 1.15rem;
+  flex: none;
+  line-height: 1.15rem;
+  background: var(--distribution);
+  color: white;
+  text-align: center;
+  border-radius: 50%;
+  font-size: .67rem;
+  font-weight: 700;
 }
+.dataset-option:has(input:not(:checked)) { color: var(--vibe-muted); }
+.dataset-option:hover, .tag-option:hover { background: var(--vibe-soft); }
+
+.overview-radars { position: relative; min-width: 0; }
+.overview-radars .cell-output-display { overflow: visible; }
+.overview-radars h1 { margin-top: 0; font-size: 1.75rem; }
+.overview-radars p { margin-bottom: .65rem; font-size: .94rem; }
+.benchmark { color: var(--vibe-ink); font-family: inherit; font-variant-numeric: tabular-nums; }
+.comparison-bar {
+  position: sticky;
+  top: 4.65rem;
+  background: white;
+  border-block: 1px solid var(--vibe-border);
+  padding-block: .6rem;
+  z-index: 3;
+  font-size: .84rem;
+}
+body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
+.comparison-options, .comparison-detail, .comparison-key, .comparison-bar label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+}
+.comparison-detail { margin-top: .5rem; }
+.comparison-bar label { gap: .4rem; margin: 0; font-weight: 600; }
+.comparison-bar select { font-weight: 400; max-width: 100%; }
+.comparison-key { margin-left: auto; gap: .8rem; }
+.comparison-key b { margin-right: .18rem; font-size: 1rem; }
+.comparison-scale, .comparison-key { color: var(--vibe-muted); font-size: .8rem; }
+.dataset-best { color: var(--vibe-accent-dark); font-weight: 600; }
+.benchmark-empty { padding-top: 2rem; text-align: center; }
+
+.radar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 202px), 1fr));
+  gap: 0 .6rem;
+}
+.radar-grid figure {
+  text-align: center;
+  margin: 0;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--vibe-border);
+}
+.radar-grid figcaption {
+  margin: 0 0 .35rem;
+  font-size: 1rem;
+  color: var(--vibe-ink);
+  line-height: 1.25;
+}
+.algorithm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-top: .2rem;
+}
+.radar-grid .algorithm-tags { justify-content: center; }
+.benchmark [data-tag], .tag-option [data-tag] {
+  padding: .08rem .4rem;
+  border-radius: .35rem;
+  background: var(--vibe-soft);
+  color: var(--vibe-ink);
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.overview-layout [data-tag="graph"] { color: #155e66; background: #e0f3f2; }
+.overview-layout [data-tag="clustering"] { color: #594185; background: #efeafa; }
+.overview-layout [data-tag="tree"] { color: #356628; background: #e9f4df; }
+.overview-layout [data-tag="hashing"] { color: #8a4621; background: #fceddf; }
+.overview-layout [data-tag="quantization"] { color: #49596e; background: #e9eef5; }
+.radar-grid svg {
+  display: block;
+  width: 100%;
+  max-width: 244px;
+  margin: auto;
+  text-anchor: middle;
+  cursor: crosshair;
+}
+.ring, .spoke line { stroke: #d3dfe4; fill: none; }
+.radar-area { fill: var(--vibe-accent); fill-opacity: .22; }
+.radar-edge { stroke: var(--vibe-accent); stroke-width: 1.8; fill: none; }
+.spoke .rim, .radar-point circle { fill: var(--distribution); }
+.spoke text { fill: #556776; font-size: 12px; }
+.spoke circle { fill: transparent; }
+.spoke.inspected circle, .radar-point.inspected circle { fill: var(--vibe-ink); }
+.spoke.inspected text { fill: white; font-weight: 700; }
+.spoke.inspected line { stroke: var(--vibe-ink); stroke-width: 1.8; }
+.radar-point circle { stroke: white; stroke-width: 1px; }
+.radar-point.inspected circle { r: 5px; }
+.radar-point text { fill: var(--vibe-ink); font-size: 16px; font-weight: 700; }
+.radar-reading { margin-top: .2rem; font-size: .84rem; font-weight: 600; }
+.benchmark-tip {
+  position: fixed;
+  z-index: 1050;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: .6rem .8rem;
+  pointer-events: none;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: white;
+  background: var(--vibe-ink);
+  font-size: .8rem;
+  border-radius: .45rem;
+  line-height: 1.45;
+}
+
+.throughput-scroll { overflow: auto; max-height: 72vh; }
+.throughput-scroll table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  text-align: center;
+  font-size: .76rem;
+}
+.throughput-scroll th, .throughput-scroll td { min-width: 2.45rem; padding: .3rem .18rem; }
+.throughput-scroll th { position: sticky; background: white; z-index: 1; }
+.throughput-scroll thead th { top: 0; color: var(--distribution); }
+.throughput-scroll th:first-child { left: 0; text-align: left; padding-right: .5rem; white-space: nowrap; }
+.throughput-scroll thead th:first-child { z-index: 2; }
+.throughput-scroll td {
+  color: #10232b;
+  background: color-mix(in srgb, #07505b var(--intensity), #f1f6f8);
+  cursor: crosshair;
+}
+.throughput-scroll .dark-cell { color: white; }
+.throughput-scroll .inspected { outline: 1px solid var(--vibe-ink); outline-offset: -1px; }
 
 /* Dimming veil + badge shown while the radar data is being recomputed. Both
    fade in with a short delay, so that quick updates do not flash. */
@@ -322,9 +496,15 @@ main#quarto-document-content:has(> .overview-layout) > #title-block-header {
   line-height: 1.55;
 }
 
+@media (min-width: 992px) and (max-width: 1160px) {
+  .overview-controls { top: 6.5rem; max-height: calc(100vh - 7rem); }
+  .comparison-bar { top: 6.25rem; }
+}
+
 @media (max-width: 900px) {
   .overview-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .overview-controls {
@@ -332,6 +512,27 @@ main#quarto-document-content:has(> .overview-layout) > #title-block-header {
     max-height: none;
     overflow-y: visible;
   }
+  .overview-controls .cell:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(85px, 1fr);
+    column-gap: .8rem;
+  }
+  .overview-controls .code-copy-outer-scaffold:has(.hidden) { display: none; }
+  .overview-controls .cell-output-display:has(.dataset-picker, .tag-filter) { grid-column: 1 / -1; }
+  .overview-controls .observablehq form input[type="number"] { min-width: 4.2rem; max-width: 4.5rem; }
+  .overview-controls .dataset-option, .overview-controls .tag-option { min-height: 2rem; }
+  .comparison-key { margin-left: 0; }
+  .comparison-options, .comparison-detail { gap: .35rem .65rem; }
+  .overview-controls .cell-output-display { min-width: 0; }
+  .overview-controls .cell, .overview-controls form { margin-bottom: 0; }
+}
+
+@media (max-width: 600px) {
+  .comparison-bar { position: static; }
+  .dataset-picker { padding-top: .5rem; }
+  .overview-radars h1 { font-size: 1.4rem; }
+  .radar-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr)); }
+  .overview-layout select { min-height: 2rem; }
 }
 
 @media (max-width: 700px) {
