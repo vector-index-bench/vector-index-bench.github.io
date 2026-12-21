@@ -45,9 +45,9 @@ ncolors = palette.length;
 //  - https://observablehq.com/framework/reactivity#mutables
 //  - https://observablehq.com/@dralletje/mutable
 mutable_non_gpu_color_map = new Mutable(new Map([
-	["lorann", palette[0]],
-	["glass", palette[1]],
-	["symphonyqg", palette[2]],
+	["deg-qg", palette[0]],
+	["lorann", palette[1]],
+	["hnswlib", palette[2]],
 ]));
 non_gpu_color_map = mutable_non_gpu_color_map.generator
 
@@ -66,7 +66,7 @@ color_map = gpu_algorithms ? gpu_color_map : non_gpu_color_map
 //| width: 20%
 viewof selected_dataset = Inputs.select(
 	datasets.map(d => d.dataset),
-	{value: "landmark-nomic-768-normalized", label: "select dataset"}
+	{value: "agnews-mxbai-1024-euclidean", label: "select dataset"}
 );
 k_values = db.sql`select distinct k from summary;`
 viewof k_value = Inputs.select(k_values.map(d => d.k), {value: 10, label: "value of k"});
