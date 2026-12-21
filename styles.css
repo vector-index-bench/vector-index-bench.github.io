@@ -459,7 +459,6 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
 .vibe-action-card {
   padding: 1.25rem 1.35rem;
   border: 1px solid #cfe0e5;
-  border-top: 3px solid var(--vibe-accent);
   border-radius: 10px;
   background: var(--vibe-soft);
 }
@@ -484,7 +483,6 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
 .vibe-citation {
   padding: 1.25rem 1.35rem;
   border: 1px solid var(--vibe-border);
-  border-left: 4px solid #8193a1;
   border-radius: 10px;
   background: var(--vibe-surface);
   box-shadow: 0 3px 12px rgba(27, 51, 70, 0.04);

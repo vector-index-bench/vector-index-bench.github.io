@@ -70,6 +70,8 @@ on <a href="https://github.com/vector-index-bench/vibe/">GitHub</a>.</p>
 <section class="vibe-citation" id="citation">
 <h4>Citation</h4>
 <p>If you find our work useful, please cite:</p>
-<p class="vibe-citation-entry">E. Jääsaari, V. Hyvönen, M. Ceccarello, T. Roos, M. Aumüller. <a href="https://openreview.net/forum?id=6Sx6ra1QLz"><em>VIBE: Vector Index Benchmark for Embeddings</em></a>. Journal of Data-centric Machine Learning Research, 2026.</p>
+<p class="vibe-citation-entry">E. Jääsaari, V. Hyvönen, M. Ceccarello, T. Roos, and M. Aumüller.
+<a href="https://openreview.net/forum?id=6Sx6ra1QLz"><em>VIBE: Vector index benchmark for embeddings</em></a>.
+Journal of Data-centric Machine Learning Research, 3(27):1–42, 2026.</p>
 </section>
 </div>
