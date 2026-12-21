@@ -439,10 +439,6 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
   outline-offset: 3px;
 }
 
-.vibe-link-card:first-child {
-  grid-column: 1 / -1;
-}
-
 .vibe-link-title {
   margin-bottom: 0.25rem;
   color: var(--vibe-ink);
@@ -541,10 +537,6 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
 
   .vibe-link-card {
     min-height: 96px;
-  }
-
-  .vibe-link-card:first-child {
-    grid-column: auto;
   }
 }
 
