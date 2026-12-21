@@ -1,0 +1,167 @@
+---
+title: "Build cost"
+echo: false
+---
+
+::: {.overview-layout .build-layout .column-screen-inset}
+
+::: {.overview-controls .build-controls .card}
+::: {.card-body}
+
+```{ojs}
+//| output: false
+import {highlightPicker, buildSweep, queryCost, costMatrix, duration} from "./build_cost.js"
+
+db = DuckDBClient.of({
+  summary: FileAttachment("results/summary.parquet"),
+  algorithm_basics: {file: FileAttachment("algorithms_basics.csv"), header: true},
+  data_info: FileAttachment("results/data-info.parquet")
+})
+
+catalog = db.sql`
+  select distinct dataset, k, algorithm, coalesce(is_gpu, false) as gpu
+  from summary left join algorithm_basics using (algorithm)
+  where dataset not like '%-id-%'
+  order by dataset, k, algorithm
+`
+device_rows = Array.from(catalog).filter(d => d.gpu === gpu_algorithms)
+dataset_rows = device_rows.filter(d => d.dataset === selected_dataset)
+```
+
+```{ojs}
+viewof gpu_algorithms = {
+  const hasGPU = catalog.some(d => d.gpu);
+  const hasCPU = catalog.some(d => !d.gpu);
+  const toggle = html`<label class="build-device"><input type="checkbox"> GPU algorithms</label>`;
+  const input = toggle.querySelector("input");
+  input.checked = !hasCPU;
+  input.disabled = !hasGPU || !hasCPU;
+  Object.defineProperty(toggle, "value", {get: () => input.checked});
+  if (!hasGPU) toggle.append(" (no results)");
+  return toggle;
+}
+viewof selected_dataset = Inputs.select([...new Set(device_rows.map(d => d.dataset))],
+  {value: "agnews-mxbai-1024-euclidean", label: "Dataset"})
+viewof k_value = Inputs.select([...new Set(dataset_rows.map(d => d.k))],
+  {value: 100, label: "Value of k"})
+viewof recall_target = Inputs.range([0.8, 1], {step: 0.01, value: 0.90, label: "Minimum recall"})
+viewof highlights = highlightPicker(dataset_rows.filter(d => d.k === k_value), gpu_algorithms, d3.schemeTableau10)
+```
+
+:::
+:::
+
+::: {.build-main}
+
+# Build cost
+
+## Index build times
+
+Each dot represents one build. Select a dot to inspect its best search configuration. Algorithms are ordered by their shortest qualifying build time. Algorithms that miss the target appear last.
+
+```{ojs}
+//| output: false
+// Search parameters vary within one index build. The export repeats its build
+// time for each search, so group by time within each dataset and algorithm.
+builds_arrow = db.sql`
+  with runs as (
+    select dataset, algorithm, build_time, params, qps, recall,
+      recall >= ${recall_target} and qps > 0 as qualifies
+    from summary left join algorithm_basics using (algorithm)
+    where k = ${k_value} and coalesce(is_gpu, false) = ${gpu_algorithms}
+      and dataset not like '%-id-%' and build_time > 0
+  )
+  select dataset, algorithm, build_time,
+    max(recall) as best_recall,
+    max(qps) filter (where qualifies) as qps_at_target,
+    arg_max(params, qps) filter (where qualifies) as best_params,
+    arg_max(recall, qps) filter (where qualifies) as recall_at_best
+  from runs
+  group by dataset, algorithm, build_time
+  order by dataset, algorithm, build_time
+`
+all_builds = Array.from(builds_arrow)
+builds = all_builds.filter(d => d.dataset === selected_dataset)
+sizes = db.sql`select dataset, n from data_info`
+dataset_n = new Map(Array.from(sizes, d => [d.dataset, Number(d.n)]))
+by_algorithm = d3.group(builds, d => d.algorithm)
+reported = Array.from(by_algorithm.values(), group =>
+  d3.greatest(group.filter(d => d.qps_at_target != null), d => d.qps_at_target)
+).filter(Boolean)
+
+// Read the available space again when Quarto reports a viewport resize.
+chart_widths = {
+  width;
+  return {
+    sweep: document.querySelector(".build-sweep > .cell").clientWidth,
+    queries: document.querySelector(".build-main").clientWidth
+  };
+}
+```
+
+```{=html}
+<div class="build-key">
+  <span><i></i>Meets target</span>
+  <span><i class="missed"></i>Below target</span>
+  <span><i class="fastest"></i>Highest QPS at target</span>
+</div>
+```
+
+::: {.build-sweep}
+
+```{ojs}
+viewof selected_build = buildSweep(Plot, d3, by_algorithm, reported, highlights, chart_widths.sweep)
+```
+
+::: {.build-detail}
+
+### Selected build
+
+```{ojs}
+{
+  const d = selected_build;
+  if (!d) return html`<p>Select a dot to see its build time and query performance.</p>`;
+  const row = (key, value) => html`<div><dt>${key}</dt><dd>${value}</dd></div>`;
+  const hit = d.qps_at_target != null;
+  const [index, query] = (d.best_params ?? "").split("|");
+  return html`<div>
+    <strong>${d.algorithm}</strong>
+    <dl>
+      ${row("Build time", duration(d.build_time))}
+      ${row("Best recall", d3.format(".5~f")(d.best_recall))}
+      ${hit ? row("Queries/s", d3.format(",.2~f")(d.qps_at_target)) : ""}
+      ${hit ? row("Recall at this speed", d3.format(".5~f")(d.recall_at_best)) : ""}
+    </dl>
+    ${hit ? html`<strong>Configuration</strong><code>${index}</code>
+      ${query ? html`<strong>Query parameters</strong><code>${query}</code>` : ""}`
+      : html`<p>No configuration of this build reached the target.</p>`}
+  </div>`;
+}
+```
+
+:::
+:::
+
+## Build cost in queries
+
+For each algorithm, the fastest qualifying configuration could answer this many queries in the time it took to build its index (build seconds × queries per second). The dashed line, when available, marks one query per vector in the dataset.
+
+```{ojs}
+queryCost(Plot, d3, reported, dataset_n.get(selected_dataset), highlights, chart_widths.queries)
+```
+
+## Shortest build times across datasets
+
+Each cell shows the shortest build time that meets the recall target for the selected device and *k*. Columns run from smaller to larger datasets, with unknown vector counts last. Rows are ranked by median build time relative to the fastest build on each dataset. Darker cells mean longer build times. A dash means no qualifying measurement.
+
+```{ojs}
+viewof overview_metric = Inputs.radio(new Map([["Relative to best", "ratio"], ["Absolute values", "absolute"]]),
+  {value: "ratio", label: "Cell values"})
+```
+
+```{ojs}
+costMatrix(d3, all_builds, dataset_n, overview_metric)
+```
+
+:::
+:::

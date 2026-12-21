@@ -39,6 +39,10 @@ the benchmark results.</p>
 <span class="vibe-link-title">Tradeoffs</span>
 <span>Examine the tradeoff between recall and query throughput.</span>
 </a>
+<a class="vibe-link-card" href="/build_cost.html">
+<span class="vibe-link-title">Build cost</span>
+<span>Compare index build times and their equivalent cost in queries.</span>
+</a>
 <a class="vibe-link-card" href="/algorithm_focus.html">
 <span class="vibe-link-title">Algorithm focus</span>
 <span>Inspect every configuration tested for each algorithm.</span>

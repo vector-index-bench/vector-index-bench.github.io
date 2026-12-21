@@ -549,3 +549,117 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
     grid-column: auto;
   }
 }
+
+/* Build cost */
+.build-layout { grid-template-columns: minmax(290px, 21%) minmax(0, 1fr); }
+.build-controls .cell-output-display { min-width: 0; }
+.build-controls .observablehq form select { font-size: .82rem; max-width: 100%; }
+.build-device, .build-highlights label {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .18rem 0;
+  font-size: .86rem;
+  cursor: pointer;
+}
+.build-device { margin-bottom: .65rem; }
+.build-controls label:has(input:disabled) { color: var(--vibe-muted); cursor: default; }
+.build-highlights { border-top: 1px solid var(--vibe-border); padding-top: .75rem; }
+.build-highlights summary { justify-content: flex-start; }
+.build-highlights p { font-size: .82rem; color: var(--vibe-muted); margin: .4rem 0; }
+.build-highlights label:hover { background: var(--vibe-soft); }
+
+.build-main { min-width: 0; }
+.build-main h1 { margin-top: 0; font-size: 1.75rem; }
+.build-main h2 { font-size: 1.24rem; margin-top: 1.6rem; }
+.build-main h3 { font-size: 1.08rem; margin-top: 1.1rem; }
+.build-main p { font-size: .92rem; margin-bottom: .75rem; }
+.build-main .observablehq { font-family: inherit; }
+.build-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--vibe-muted); font-size: .8rem; }
+.build-key span { display: inline-flex; gap: .35rem; align-items: center; }
+.build-key i {
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: #70899b;
+}
+.build-key .missed { background: white; border: 1.5px solid #70899b; }
+.build-key .fastest { background: var(--vibe-ink); width: 2px; height: 1rem; border-radius: 0; }
+.build-sweep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 26%);
+  gap: 1rem;
+  align-items: start;
+  margin-top: .6rem;
+}
+.build-main .cell { min-width: 0; }
+.build-main .cell-output-display { max-width: 100%; overflow-x: auto; }
+.build-sweep svg circle[role="button"] { cursor: pointer; }
+.build-sweep svg circle[role="button"]:is(:hover, :focus, [aria-pressed=true]) {
+  stroke: var(--vibe-ink);
+  stroke-width: 2.2;
+  r: 5px;
+}
+.build-detail {
+  position: sticky;
+  top: 5.4rem;
+  padding: .9rem;
+  border: 1px solid var(--vibe-border);
+  border-radius: .6rem;
+  background: var(--vibe-soft);
+  font-size: .85rem;
+}
+.build-detail h3 { margin: 0 0 .65rem; font-size: 1rem; }
+.build-detail dl { margin: .4rem 0 .9rem; }
+.build-detail dl div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .1rem .5rem;
+  padding: .3rem 0;
+  border-bottom: 1px solid var(--vibe-border);
+}
+.build-detail dt { font-weight: 400; }
+.build-detail dd { font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
+.build-detail code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--vibe-accent-dark);
+  font-size: .75rem;
+  margin: .2rem 0 .7rem;
+}
+
+.build-matrix { overflow: auto; max-height: 78vh; }
+.build-main .build-matrix table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.build-matrix th { position: sticky; z-index: 1; background: white; }
+.build-matrix thead th { top: 0; }
+.build-matrix thead th:not(:first-child) {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: .4rem 0;
+  text-align: left;
+}
+.build-matrix th:first-child { left: 0; padding-right: .55rem; }
+.build-matrix thead th:first-child { z-index: 2; vertical-align: bottom; }
+.build-matrix td { min-width: 2.4rem; padding: .23rem .12rem; background: var(--vibe-soft); text-align: center; }
+.build-matrix td:hover { outline: 2px solid var(--vibe-ink); outline-offset: -2px; }
+
+@media (max-width: 1180px) {
+  .build-sweep { grid-template-columns: minmax(0, 1fr); }
+  .build-detail { position: static; }
+  .build-detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .25rem 1rem; }
+}
+@media (max-width: 900px) {
+  .build-layout { grid-template-columns: minmax(0, 1fr); }
+  .build-controls .cell-output-display { grid-column: 1 / -1; }
+  .build-controls .cell-output-display:has(input[type="range"]) { grid-column: 1; grid-row: 3; }
+  .build-controls .cell-output-display:has(+ .cell-output-display input[type="range"]) { grid-column: 2; grid-row: 3; }
+}
