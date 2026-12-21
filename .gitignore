@@ -3,3 +3,5 @@ _site
 
 **/*.quarto_ipynb
 /result
+/results/*.parquet
+/results/*.zip

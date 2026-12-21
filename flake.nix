@@ -80,7 +80,7 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ (quartoFor pkgs) pkgs.gnumake ];
+          packages = [ (quartoFor pkgs) pkgs.gnumake pkgs.python3 pkgs.gh ];
         };
       });
     };

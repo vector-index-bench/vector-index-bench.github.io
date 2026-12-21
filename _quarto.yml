@@ -1,5 +1,7 @@
 project:
   type: website
+  resources:
+    - "results/*.parquet"
 
 website:
   title: "VIBE: Vector Index Benchmark for Embeddings"

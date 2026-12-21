@@ -1,14 +1,17 @@
-.PHONY: preview deploy render copy-results
+.PHONY: render preview fetch-results publish-results
 
-render:
+render: results/summary.parquet
 	quarto render
 
-copy-results:
-	mkdir -p _site/results
-	cp results/* _site/results/
-
-preview: render copy-results
+preview: results/summary.parquet
 	quarto preview
 
-deploy: render copy-results
-	quarto publish gh-pages
+results/summary.parquet:
+	@echo "Run 'make fetch-results' to download the pinned benchmark results." >&2
+	@exit 1
+
+fetch-results:
+	python3 scripts/results.py fetch "$(ARCHIVE)"
+
+publish-results:
+	python3 scripts/results.py publish "$(VERSION)"
