@@ -55,7 +55,8 @@ viewof selected_datasets = datasetPicker(Array.from(dataset_catalog))
 
 # Overview of the results
 
-CPU and GPU algorithms are ranked separately. For each dataset, the fastest configuration on the selected device that meets the recall target sets the 100% mark. Rankings use mean relative throughput, with missing and below-target results counting as zero.
+On each dataset, 100% is the highest throughput at or above the minimum recall.
+We rank algorithms by their average score, counting missing or below-target results as zero.
 
 ```{=html}
 <div class="radar-busy" role="status" aria-live="polite">
