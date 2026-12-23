@@ -275,6 +275,7 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
 .overview-layout [data-tag="tree"] { color: #356628; background: #e9f4df; }
 .overview-layout [data-tag="hashing"] { color: #8a4621; background: #fceddf; }
 .overview-layout [data-tag="quantization"] { color: #49596e; background: #e9eef5; }
+.overview-layout [data-tag="ood"] { color: #92410d; background: #ffead8; }
 .radar-grid svg {
   display: block;
   width: 100%;

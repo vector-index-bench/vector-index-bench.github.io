@@ -20,10 +20,10 @@ ivfpqfs(faiss),false,clustering quantization
 jasper-base,true,graph
 jasper-directional-cph,true,graph hashing
 jasper-directional-pq,true,graph quantization
-lorann,false,clustering quantization
-mlann,false,tree
-mlann-rf,false,tree
-mrpt,false,tree
+lorann,false,clustering quantization ood
+mlann,false,tree ood
+mlann-rf,false,tree ood
+mrpt,false,tree ood
 ngt-onng,false,graph
 ngt-qg,false,graph quantization
 nsg(faiss),false,graph
@@ -32,14 +32,14 @@ pag,false,graph
 pdx,false,clustering quantization
 pipnn(faiss),false,graph
 puffinn,false,hashing
-pynndescent,false,graph
-pynndescent-sq,false,graph quantization
-qa-scann,false,clustering quantization
+pynndescent,false,graph ood
+pynndescent-sq,false,graph quantization ood
+qa-scann,false,clustering quantization ood
 rabitq-hnsw,false,graph quantization
 rabitq-ivf,false,clustering quantization
-rinnd,false,graph
-rinnd-sq,false,graph quantization
-roargraph,false,graph
+rinnd,false,graph ood
+rinnd-sq,false,graph quantization ood
+roargraph,false,graph ood
 scann,false,clustering quantization
 symphonyqg,false,graph quantization
 vamana(diskann),false,graph

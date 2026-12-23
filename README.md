@@ -44,7 +44,9 @@ of a fresh `results/results.zip`. Keep the ZIP and extracted files out of Git.
 Add new entries to `algorithms_basics.csv` and `dataset_basics.csv` as needed.
 For each algorithm, copy the tags from its VIBE `config.yml` into the `tags`
 column, separated by spaces (for example, `graph quantization`). Use the
-float configuration for Overview when tags differ by data type.
+float configuration for Overview when tags differ by data type. Append `ood`
+when the configuration sets `ood: true`, meaning the algorithm uses learning
+queries from out-of-distribution datasets when available.
 Check the archive locally before publishing.
 
 ```bash
