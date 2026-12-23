@@ -7,28 +7,46 @@ export function datasetPicker(catalog) {
   box.className = "dataset-picker";
   box.open = !matchMedia("(max-width: 900px)").matches;
   box.innerHTML = `
-    <summary class="dataset-heading"><strong>Datasets</strong><span></span></summary>
+    <summary class="dataset-heading"><strong>Datasets</strong><span aria-live="polite"></span></summary>
     <div class="dataset-list"></div>`;
   const list = box.querySelector(".dataset-list");
-  const inputs = catalog.map((d, i) => {
-    if (!i || distribution(catalog[i-1]) !== distribution(d)) {
-      const group = document.createElement("strong");
-      group.className = "dataset-group " + distribution(d);
-      group.textContent = distribution(d) === "in" ? "In-distribution" : "Out-of-distribution";
-      list.append(group);
-    }
-    const row = document.createElement("label");
-    row.className = "dataset-option " + distribution(d);
-    row.title = d.dataset;
-    row.innerHTML = '<input type="checkbox"><span aria-hidden="true"></span>';
-    row.append(label(d.dataset));
-    const input = row.firstElementChild;
-    input.value = d.dataset;
-    input.checked = true;
-    list.append(row);
-    return input;
-  });
+  const groups = [];
+  for (const [type, name] of [["in", "In-distribution"], ["out", "Out-of-distribution"]]) {
+    const datasets = catalog.filter(d => distribution(d) === type);
+    if (!datasets.length) continue;
+
+    const heading = document.createElement("label");
+    heading.className = "dataset-group " + type;
+    heading.innerHTML = '<input type="checkbox"><span aria-hidden="true"></span>';
+    const [toggle, count] = heading.children;
+    toggle.setAttribute("aria-label", `All ${name.toLowerCase()} datasets`);
+    toggle.after(name);
+    list.append(heading);
+
+    const members = datasets.map(d => {
+      const row = document.createElement("label");
+      row.className = "dataset-option " + type;
+      row.title = d.dataset;
+      row.innerHTML = '<input type="checkbox" checked><span aria-hidden="true"></span>';
+      row.append(label(d.dataset));
+      const input = row.firstElementChild;
+      input.value = d.dataset;
+      list.append(row);
+      return input;
+    });
+    toggle.oninput = () => {
+      for (const input of members) input.checked = toggle.checked;
+    };
+    groups.push({toggle, count, members});
+  }
+  const inputs = groups.flatMap(group => group.members);
   function sync() {
+    for (const {toggle, count, members} of groups) {
+      const n = members.filter(input => input.checked).length;
+      toggle.checked = n === members.length;
+      toggle.indeterminate = n > 0 && !toggle.checked;
+      count.textContent = n + " / " + members.length;
+    }
     box.value = inputs.filter(input => input.checked).map(input => input.value);
     box.querySelector(".dataset-heading span").textContent = box.value.length + " / " + inputs.length;
     let number = 0;

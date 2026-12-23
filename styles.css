@@ -153,7 +153,14 @@ main#quarto-document-content:has(> .overview-layout) > #title-block-header {
 .dataset-heading { cursor: pointer; gap: .45rem; }
 .dataset-heading::before { content: "▸"; color: var(--vibe-muted); }
 details[open] > .dataset-heading::before { transform: rotate(90deg); }
-.dataset-heading span { margin-left: auto; font-size: .82rem; color: var(--vibe-muted); }
+.dataset-heading span, .dataset-group span {
+  margin-left: auto;
+  color: var(--vibe-muted);
+  font-size: .82rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .tag-filter > .tag-option { margin: .35rem 0 .15rem; font-weight: 600; }
 .tag-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 0 .4rem; }
 .tag-option input:not(:checked) + span { color: var(--vibe-muted); background: var(--vibe-soft); }
@@ -175,13 +182,7 @@ details[open] > .dataset-heading::before { transform: rotate(90deg); }
 }
 .comparison-view button:hover { background: #dfecef; }
 .comparison-view button[aria-pressed=true] { background: var(--vibe-accent-dark); color: white; }
-.dataset-group {
-  display: block;
-  font-size: .8rem;
-  margin: .7rem 0 .25rem;
-  color: var(--distribution);
-}
-.dataset-option, .tag-option {
+.dataset-group, .dataset-option, .tag-option {
   display: flex;
   align-items: center;
   gap: .45rem;
@@ -192,7 +193,13 @@ details[open] > .dataset-heading::before { transform: rotate(90deg); }
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.dataset-option input, .tag-option input { margin: 0; }
+.dataset-group {
+  margin: .55rem 0 .1rem;
+  font-weight: 700;
+  color: var(--distribution);
+  accent-color: var(--distribution);
+}
+.dataset-group input, .dataset-option input, .tag-option input { margin: 0; }
 .dataset-option span {
   width: 1.15rem;
   flex: none;
@@ -205,7 +212,7 @@ details[open] > .dataset-heading::before { transform: rotate(90deg); }
   font-weight: 700;
 }
 .dataset-option:has(input:not(:checked)) { color: var(--vibe-muted); }
-.dataset-option:hover, .tag-option:hover { background: var(--vibe-soft); }
+.dataset-group:hover, .dataset-option:hover, .tag-option:hover { background: var(--vibe-soft); }
 
 .overview-radars { position: relative; min-width: 0; }
 .overview-radars .cell-output-display { overflow: visible; }
@@ -567,7 +574,7 @@ body:has(header.headroom--unpinned) .comparison-bar { top: 0; }
     max-height: none;
     overflow-y: visible;
   }
-  .benchmark-controls :is(.dataset-option, .tag-option, .highlight-picker label) { min-height: 2rem; }
+  .benchmark-controls :is(.dataset-group, .dataset-option, .tag-option, .highlight-picker label) { min-height: 2rem; }
   .comparison-key { margin-left: 0; }
   .comparison-options, .comparison-detail { gap: .35rem .65rem; }
 }
