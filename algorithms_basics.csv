@@ -18,7 +18,7 @@ ivf-rabitq(faiss),false,clustering quantization
 ivf-turboquant(faiss),false,clustering quantization
 ivfpqfs(faiss),false,clustering quantization
 jasper-base,true,graph
-jasper-directional-cph,true,graph hashing
+jasper-directional-cph,true,graph hashing quantization
 jasper-directional-pq,true,graph quantization
 lorann,false,clustering quantization ood
 mlann,false,tree ood
@@ -28,7 +28,7 @@ ngt-onng,false,graph
 ngt-qg,false,graph quantization
 nsg(faiss),false,graph
 nsgq(faiss),false,graph quantization
-pag,false,graph
+pag,false,graph quantization
 pdx,false,clustering quantization
 pipnn(faiss),false,graph
 puffinn,false,hashing
@@ -43,6 +43,7 @@ roargraph,false,graph ood
 scann,false,clustering quantization
 symphonyqg,false,graph quantization
 vamana(diskann),false,graph
+vamana(parlayann),false,graph quantization
 vamana(svs),false,graph
 vamana-leanvec(svs),false,graph quantization
 vamana-lvq(svs),false,graph quantization
