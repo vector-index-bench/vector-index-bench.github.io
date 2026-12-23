@@ -26,7 +26,13 @@ db = DuckDBClient.of({
   algorithm_basics: {file: FileAttachment("algorithms_basics.csv"), header: true}
 })
 
-datasets = db.sql`select distinct dataset from summary where dataset not like '%-id-%' order by all;`
+datasets = db.sql`
+  select distinct dataset from summary
+  where dataset not like '%-id-%'
+    and dataset not like '%-binary'
+    and dataset not like '%-uint8'
+  order by dataset
+`
 ```
 
 ```{ojs}
