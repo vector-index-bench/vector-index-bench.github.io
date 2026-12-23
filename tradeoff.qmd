@@ -10,23 +10,18 @@ format:
 
 ## Column {width=20%}
 
-:::{.card .flow}
-To inspect the tradeoffs between recall and throughput, select a dataset and a value of $k$.
-Then, using the legend below, select the algorithms you are interested in.
-:::
-
 ```{ojs}
 //| output: false
+import {gpuToggle, highlightPicker} from "./controls.js"
+
 db = DuckDBClient.of({
 	summary: FileAttachment("results/summary.parquet"),
   algorithm_basics: {file: FileAttachment("algorithms_basics.csv"), header: true}
 });
-alldata = db.sql`select * from summary;`
 algorithms = db.sql`
-	select distinct algorithm
-	from summary natural join algorithm_basics
-	where is_gpu = ${gpu_algorithms}
-	order by all;
+  select distinct algorithm, is_gpu as gpu
+  from summary natural join algorithm_basics
+  order by algorithm
 `
 datasets = db.sql`
 	select distinct dataset
@@ -35,108 +30,22 @@ datasets = db.sql`
 	order by dataset;
 `
 
-palette = Array.from(d3["schemeTableau10"]);
-ncolors = palette.length;
+k_values = db.sql`select distinct k from summary order by k`
+// Keep each device's highlights when switching between CPU and GPU.
+highlight_pickers = new Map([false, true].map(gpu => [
+  gpu, highlightPicker(algorithms.filter(d => d.gpu === gpu), gpu, d3.schemeTableau10)
+]))
 ```
 
 ```{ojs}
-//|output: false
-// This is a bit cumbersome, but this is the way to have a reactive variable
-// that triggers the re-evaluation of the dependent cells:
-//
-//  - https://observablehq.com/framework/reactivity#mutables
-//  - https://observablehq.com/@dralletje/mutable
-mutable_non_gpu_color_map = new Mutable(new Map([
-	["deg-qg", palette[0]],
-	["lorann", palette[1]],
-	["hnswlib", palette[2]],
-]));
-non_gpu_color_map = mutable_non_gpu_color_map.generator
-
-mutable_gpu_color_map = new Mutable(new Map([
-	["cuvs-cagra", palette[0]],
-	["faiss-gpu-ivf", palette[1]],
-	["ggnn", palette[2]],
-]));
-gpu_color_map = mutable_gpu_color_map.generator
-
-color_map = gpu_algorithms ? gpu_color_map : non_gpu_color_map
-```
-
-```{ojs}
-//| fill: false
-//| width: 20%
-viewof selected_dataset = Inputs.select(
-	datasets.map(d => d.dataset),
-	{value: "agnews-mxbai-1024-euclidean", label: "select dataset"}
-);
-k_values = db.sql`select distinct k from summary;`
-viewof k_value = Inputs.select(k_values.map(d => d.k), {value: 10, label: "value of k"});
-```
-
-```{ojs}
-//| output: false
-
-d3.select("#legend")
-	.selectAll("div")
-	.data(algorithms)
-	.join("div")
-	.style("border-bottom", d => `solid 6px ${(color_map.has(d.algorithm))? color_map.get(d.algorithm) : "lightgray"}`)
-	.style("border-top", "solid 1px lightgray")
-	.style("border-left", "solid 1px lightgray")
-	.style("border-right", "solid 1px lightgray")
-	.style("border-radius", "4px")
-	.style("padding-right", "5pt")
-	.style("padding-left", "5pt")
-	.on("click", (event, d)=> {
-		const key = d.algorithm;
-		let cm = new Map(color_map);
-		console.log("Algorithm " + key);
-		if (cm.has(key)) {
-			cm.delete(key);
-		} else {
-			const usedColors = new Set(cm.values());
-			const color = palette.find(color => !usedColors.has(color));
-			if (color !== undefined) {
-				cm.set(key, color);
-			}
-		}
-		if (gpu_algorithms) {
-			mutable_gpu_color_map.value = cm;
-		} else {
-			mutable_non_gpu_color_map.value = cm;
-		}
-		console.log(color_map);
-		console.log(event.target);
-	})
-	.text(d => d.algorithm);
-```
-
-```{ojs}
-//| title: Algorithm type
-//| fill: false
-viewof gpu_algorithms = {
-	const control = html`
-		<div class="form-check form-switch d-flex align-items-center gap-2">
-			<input class="form-check-input mt-0" type="checkbox" role="switch" id="gpu-algorithms-toggle">
-			<label class="form-check-label" for="gpu-algorithms-toggle">GPU algorithms</label>
-		</div>
-	`;
-	const toggle = control.querySelector("input");
-	Object.defineProperty(control, "value", {get: () => toggle.checked});
-	return control;
-}
-```
-
-```{ojs}
-//| title: Algorithms
-html`
-<div class="algorithm-list-content">
-	<p>Select up to ${ncolors} algorithms to highlight them in the plot.</p>
-	<div id="legend" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 4pt;">
-	</div>
-</div>
-`
+//| classes: benchmark-controls
+//| expandable: false
+viewof gpu_algorithms = gpuToggle(algorithms)
+viewof selected_dataset = Inputs.select(datasets.map(d => d.dataset),
+  {value: "agnews-mxbai-1024-euclidean", label: "Dataset"})
+viewof k_value = Inputs.select(k_values.map(d => d.k), {value: 10, label: "Value of k"})
+html`<p class="control-hint">Hover over the chart to rank algorithms above the selected recall.</p>`
+viewof color_map = highlight_pickers.get(gpu_algorithms)
 ```
 
 ## Column

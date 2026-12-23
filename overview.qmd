@@ -4,7 +4,7 @@ echo: false
 
 ::: {.overview-layout .column-screen-inset}
 
-::: {.overview-controls .card}
+::: {.benchmark-controls .card}
 
 ::: {.card-body}
 
@@ -36,8 +36,8 @@ dataset_catalog = db.sql`
 
 ```{ojs}
 //| fill: false
-viewof recall_threshold = Inputs.range([0,1], {step: 0.01, value: 0.95, label: "Minimum recall"});
 viewof k_value = Inputs.select(k_values.map(d => d.k), {value: 10, label: "Value of k"});
+viewof recall_threshold = Inputs.range([0,1], {step: 0.01, value: 0.95, label: "Minimum recall"});
 comparison.filters
 viewof selected_datasets = datasetPicker(Array.from(dataset_catalog))
 ```

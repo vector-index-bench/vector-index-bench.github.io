@@ -3,14 +3,15 @@ title: "Build cost"
 echo: false
 ---
 
-::: {.overview-layout .build-layout .column-screen-inset}
+::: {.overview-layout .column-screen-inset}
 
-::: {.overview-controls .build-controls .card}
+::: {.benchmark-controls .card}
 ::: {.card-body}
 
 ```{ojs}
 //| output: false
-import {highlightPicker, buildSweep, queryCost, costMatrix, duration} from "./build_cost.js"
+import {gpuToggle, highlightPicker} from "./controls.js"
+import {buildSweep, queryCost, costMatrix, duration} from "./build_cost.js"
 
 db = DuckDBClient.of({
   summary: FileAttachment("results/summary.parquet"),
@@ -29,17 +30,7 @@ dataset_rows = device_rows.filter(d => d.dataset === selected_dataset)
 ```
 
 ```{ojs}
-viewof gpu_algorithms = {
-  const hasGPU = catalog.some(d => d.gpu);
-  const hasCPU = catalog.some(d => !d.gpu);
-  const toggle = html`<label class="build-device"><input type="checkbox"> GPU algorithms</label>`;
-  const input = toggle.querySelector("input");
-  input.checked = !hasCPU;
-  input.disabled = !hasGPU || !hasCPU;
-  Object.defineProperty(toggle, "value", {get: () => input.checked});
-  if (!hasGPU) toggle.append(" (no results)");
-  return toggle;
-}
+viewof gpu_algorithms = gpuToggle(catalog)
 viewof selected_dataset = Inputs.select([...new Set(device_rows.map(d => d.dataset))],
   {value: "agnews-mxbai-1024-euclidean", label: "Dataset"})
 viewof k_value = Inputs.select([...new Set(dataset_rows.map(d => d.k))],

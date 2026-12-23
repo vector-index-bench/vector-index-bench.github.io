@@ -5,44 +5,6 @@ export function duration(seconds) {
   return Number((seconds / 3600).toFixed(2)) + " h";
 }
 
-export function highlightPicker(rows, gpu, palette) {
-  const picker = document.createElement("details");
-  picker.className = "build-highlights";
-  picker.open = !matchMedia("(max-width: 900px)").matches;
-  picker.innerHTML = `<summary class="dataset-heading"><strong>Highlights</strong></summary>
-    <p>Highlight up to ${palette.length} algorithms in the first two charts.</p>`;
-  const defaults = gpu ? ["cuvs-cagra", "faiss-gpu-ivf", "ggnn"] : ["deg-qg", "lorann", "hnswlib"];
-  const colors = new Map();
-  const inputs = rows.map(({algorithm}) => {
-    const row = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.value = algorithm;
-    const i = defaults.indexOf(algorithm);
-    if (i !== -1) colors.set(algorithm, palette[i]);
-    row.append(input, algorithm);
-    picker.append(row);
-    return input;
-  });
-  function sync() {
-    for (const input of inputs) {
-      input.checked = colors.has(input.value);
-      input.style.accentColor = colors.get(input.value) ?? "";
-      input.disabled = !input.checked && colors.size >= palette.length;
-    }
-    picker.value = new Map(colors);
-  }
-  picker.addEventListener("input", ({target}) => {
-    if (target.checked) {
-      const used = new Set(colors.values());
-      colors.set(target.value, palette.find(c => !used.has(c)));
-    } else colors.delete(target.value);
-    sync();
-  });
-  sync();
-  return picker;
-}
-
 function empty(message) {
   const p = document.createElement("p");
   p.textContent = message;
