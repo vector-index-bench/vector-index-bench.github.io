@@ -33,6 +33,19 @@ body {
   overflow-y: auto;
 }
 
+/* Quarto enables scrolling on all three layers around each plot. */
+.dashboard-chart,
+.dashboard-chart .card-body,
+.dashboard-chart .cell-output-display {
+  overflow: clip;
+}
+
+.dashboard-chart .observablehq,
+.dashboard-chart .observablehq > svg {
+  width: 100%;
+  height: 100%;
+}
+
 main#quarto-document-content:has(> .overview-layout) {
   padding-top: 0;
 }

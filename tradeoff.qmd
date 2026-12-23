@@ -3,6 +3,8 @@ echo: false
 format:
   dashboard:
     orientation: columns
+    # Quarto's copy button wrapper takes up chart space even when code is hidden.
+    code-copy: false
     css: styles.css
 ---
 
@@ -172,10 +174,12 @@ SELECT * FROM non_dominated;
 `
 highlighted = pareto.filter(d => color_map.has(d.algorithm));
 background = pareto.filter(d => !color_map.has(d.algorithm));
+recall_pointer = Plot.pointerX({x: "recall", py: "qps"})
 ```
 
 ```{ojs}
 //| height: 100%
+//| classes: dashboard-chart
 //| title: "Tradeoff between quality (recall) and efficiency (queries per second)"
 viewof paretoplot = Plot.plot({
 	style: {fontSize: "10pt"},
@@ -200,7 +204,16 @@ viewof paretoplot = Plot.plot({
 			  marker: "circle-stroke",
 			  tip: false
 	    }),
-	  Plot.ruleX(background, Plot.pointerX({x: "recall", py: "qps", stroke: "red"}))
+		Plot.ruleX(pareto, {...recall_pointer, stroke: "red"}),
+		Plot.tip(pareto, {
+			...recall_pointer,
+			frameAnchor: "bottom",
+			title: d => `Recall ${d.recall.toFixed(3)}`,
+			fontSize: 14,
+			fontWeight: 600,
+			stroke: "#c0392b",
+			pointerSize: 8
+		})
   ]
 })
 ```
@@ -221,6 +234,7 @@ console.log(half)
 ```
 
 ```{ojs}
+//| classes: dashboard-chart
 //| title: Ranking of algorithms at recall higher than the selected threshold
 Plot.plot({
 	style: {fontSize: "12pt"},

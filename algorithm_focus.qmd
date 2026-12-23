@@ -3,6 +3,9 @@ echo: false
 format:
   dashboard:
     orientation: columns
+    # Quarto's copy button wrapper takes up chart space even when code is hidden.
+    code-copy: false
+    css: styles.css
 ---
 
 ## Column {width=20%}
@@ -100,6 +103,7 @@ other_configurations = db.sql`
 
 ```{ojs}
 //| height: 100%
+//| classes: dashboard-chart
 //| title: "Tradeoff between quality (recall) and efficiency (queries per second)"
 viewof paretoplot = Plot.plot({
 	style: {fontSize: "10pt"},
@@ -154,6 +158,7 @@ console.log(window.location.origin);
 ```
 
 ```{ojs}
+//| classes: dashboard-chart
 //| title: "Distribution of recall values for the selected configuration"
 
 Plot.plot({
