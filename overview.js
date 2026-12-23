@@ -136,9 +136,12 @@ export function createOverview(d3, tagCatalog) {
   const tip = element.querySelector(".benchmark-tip");
   const best = element.querySelector(".dataset-best");
   const legend = element.querySelector(".comparison-scale");
-  const filters = tagFilter(tagCatalog, draw);
+  // Keep each device's tag selections while sharing the chart controls.
+  const filters = new Map([false, true].map(gpu => [
+    gpu, tagFilter(tagCatalog.filter(d => d.gpu === gpu), draw)
+  ]));
   for (const name of Object.keys(scales)) scale.add(new Option(name));
-  let matrix = false;
+  let matrix = false, gpu = false;
   let allGroups = [], groups = [], axes = [], pinned, active;
   let marks, captions;
 
@@ -149,7 +152,7 @@ export function createOverview(d3, tagCatalog) {
     marks[i].classed("inspected", true);
     choice.selectedIndex = i;
     const winner = allGroups.find(g => g[i].ratio === 1);
-    best.textContent = winner ? "Fastest overall  ·  " + winner[i].algorithm + "  ·  " + throughput(winner[i].qps) : "No qualifying result";
+    best.textContent = winner ? `Fastest ${gpu ? "GPU" : "CPU"}  ·  ${winner[i].algorithm}  ·  ${throughput(winner[i].qps)}` : "No qualifying result";
     if (!matrix) captions.text(group => group[i].qps == null ? status(group[i]) : throughput(group[i].qps));
   }
 
@@ -195,7 +198,7 @@ export function createOverview(d3, tagCatalog) {
     const {map, rings} = scales[scale.value];
     legend.textContent = matrix ? "Throughput (% of fastest)" : "Rings · " + rings.map(percent).join("  ·  ");
     // Apply display filters after scoring to keep the same reference speed and order.
-    groups = filters.apply(allGroups);
+    groups = filters.get(gpu).apply(allGroups);
     element.querySelector(".comparison-detail").hidden = !groups.length;
     if (!groups.length) {
       body.append("p").attr("class", "benchmark-empty").text(axes.length
@@ -203,12 +206,13 @@ export function createOverview(d3, tagCatalog) {
         : "Select at least one dataset to compare algorithms.");
       return;
     }
-    if (matrix) drawHeatmap(body, groups, axes, map, inspect);
+    if (matrix) drawHeatmap(body, groups, axes, map, inspect, gpu);
     else captions = drawRadars(body, groups, axes, map, rings, inspect, d3);
     marks = axes.map((_, i) => body.selectAll('[data-spoke="' + i + '"]'));
     reset();
   }
-  function update(data) {
+  function update(data, isGpu) {
+    gpu = isGpu;
     // SQL orders the rows by mean performance, then by the selector's spoke order.
     allGroups = Array.from(d3.group(data, d => d.algorithm).values());
     allGroups.forEach(group => group.forEach((d, i) => {d.index = i;}));
@@ -217,7 +221,7 @@ export function createOverview(d3, tagCatalog) {
     if (!axes.some(d => d.dataset === pinned)) pinned = axes[0]?.dataset;
     draw();
   }
-  return {element, filters: filters.box, update};
+  return {element, filters: gpu => filters.get(gpu).box, update};
 }
 
 function algorithmTags(headings) {
@@ -279,9 +283,9 @@ function drawRadars(body, groups, axes, map, rings, inspect, d3) {
   return items.append("div").attr("class", "radar-reading");
 }
 
-function drawHeatmap(body, groups, axes, map, inspect) {
+function drawHeatmap(body, groups, axes, map, inspect, gpu) {
   const table = body.append("div").attr("class", "throughput-scroll")
-    .append("table").attr("aria-label", "Throughput as a percentage of the best CPU algorithm");
+    .append("table").attr("aria-label", `Throughput as a percentage of the best ${gpu ? "GPU" : "CPU"} algorithm`);
   const header = table.append("thead").append("tr");
   header.append("th").text("Algorithm");
   header.selectAll("th.dataset-column").data(axes).join("th")

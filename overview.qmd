@@ -10,6 +10,7 @@ echo: false
 
 ```{ojs}
 //| output: false
+import {gpuToggle} from "./controls.js"
 import {datasetPicker, createOverview} from "./overview.js"
 
 db = DuckDBClient.of({
@@ -18,7 +19,10 @@ db = DuckDBClient.of({
   algorithm_basics: {file: FileAttachment("algorithms_basics.csv"), header: true}
 });
 k_values = db.sql`select distinct k from summary order by k`
-tag_catalog = db.sql`select distinct tags from algorithm_basics where not is_gpu`
+tag_catalog = db.sql`
+  select distinct is_gpu as gpu, tags
+  from summary join basics using (dataset) join algorithm_basics using (algorithm)
+`
 comparison = createOverview(d3, tag_catalog)
 dataset_catalog = db.sql`
   select b.dataset, b.type
@@ -36,9 +40,10 @@ dataset_catalog = db.sql`
 
 ```{ojs}
 //| fill: false
+viewof gpu_algorithms = gpuToggle(tag_catalog)
 viewof k_value = Inputs.select(k_values.map(d => d.k), {value: 10, label: "Value of k"});
 viewof recall_threshold = Inputs.range([0,1], {step: 0.01, value: 0.95, label: "Minimum recall"});
-comparison.filters
+comparison.filters(gpu_algorithms)
 viewof selected_datasets = datasetPicker(Array.from(dataset_catalog))
 ```
 
@@ -50,7 +55,7 @@ viewof selected_datasets = datasetPicker(Array.from(dataset_catalog))
 
 # Overview of the results
 
-Each numbered dataset has its own 100% mark, set by the fastest CPU configuration that meets the recall target. Algorithms are ranked by mean relative throughput, with missing and below-target results counting as zero.
+CPU and GPU algorithms are ranked separately. For each dataset, the fastest configuration on the selected device that meets the recall target sets the 100% mark. Rankings use mean relative throughput, with missing and below-target results counting as zero.
 
 ```{=html}
 <div class="radar-busy" role="status" aria-live="polite">
@@ -63,6 +68,7 @@ Each numbered dataset has its own 100% mark, set by the fastest CPU configuratio
 selected_dataset_lookup = `|${selected_datasets.join("|")}|`
 radar_pane = document.querySelector(".overview-radars")
 radar_busy = {
+  gpu_algorithms;
   recall_threshold;
   k_value;
   selected_dataset_lookup;
@@ -80,7 +86,7 @@ fastdata = db.sql`
     runs as (
       select dataset, algorithm, tags, recall, qps, params
       from summary join selected using (dataset) join algorithm_basics using (algorithm)
-      where not is_gpu and k = ${k_value}
+      where is_gpu = ${gpu_algorithms} and k = ${k_value}
     ),
     results as (
       select dataset, algorithm, max(recall) as max_recall,
@@ -107,7 +113,7 @@ fastdata = db.sql`
 {
   radar_busy;
   try {
-    comparison.update(Array.from(fastdata, row => ({...row})));
+    comparison.update(Array.from(fastdata, row => ({...row})), gpu_algorithms);
     return comparison.element;
   } finally {
     radar_pane.classList.remove("is-computing");
