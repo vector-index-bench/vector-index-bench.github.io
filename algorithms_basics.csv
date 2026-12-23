@@ -17,6 +17,9 @@ ivf(faiss),false,clustering
 ivf-rabitq(faiss),false,clustering quantization
 ivf-turboquant(faiss),false,clustering quantization
 ivfpqfs(faiss),false,clustering quantization
+jasper-base,true,graph
+jasper-directional-cph,true,graph hashing
+jasper-directional-pq,true,graph quantization
 lorann,false,clustering quantization
 mlann,false,tree
 mlann-rf,false,tree
